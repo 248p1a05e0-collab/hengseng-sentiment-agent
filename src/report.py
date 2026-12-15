@@ -28,7 +28,7 @@ def chart_sentiment(summary: pd.DataFrame, exchanges: dict) -> str:
         sub = summary[summary["exchange"] == code].sort_values("sent_mean")
         colors = ["#1a7f37" if v > 0 else "#c0392b" if v < 0 else "#888" for v in sub["sent_mean"]]
         ax.barh(sub["label"], sub["sent_mean"], color=colors)
-        ax.set_title(f"{meta['label']}: sentiment (24h, engagement weighted)")
+        ax.set_title(f"{meta['label']}: last-24h sentiment", fontsize=11)
         ax.axvline(0, color="#333", linewidth=0.8)
         ax.set_xlabel("sentiment score (-1 to 1)")
     fig.tight_layout()

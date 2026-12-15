@@ -101,8 +101,17 @@ def summarise(cfg: dict, bars: pd.DataFrame, panel: pd.DataFrame, posts: pd.Data
                 continue
             latest = tb.sort_values("ts").iloc[-1]
             lv = levels.pivot_levels(tb)
+            tp = posts[posts["ticker"] == ticker] if not posts.empty else posts
+            sent = 0.0
+            window_mentions = 0
+            if not tp.empty:
+                end = tp["ts"].max()
+                recent_posts = tp[tp["ts"] > end - pd.Timedelta("24h")]
+                if len(recent_posts):
+                    weights = recent_posts["weight"] + 1e-9
+                    sent = float((recent_posts["sentiment"] * weights).sum() / weights.sum())
+                    window_mentions = int(len(recent_posts))
             recent = panel[(panel["ticker"] == ticker)].sort_values("ts").tail(1)
-            sent = float(recent["sent_mean"].iloc[0]) if len(recent) else 0.0
             ret_1 = 0.0
             if len(recent) and not pd.isna(recent["ret_1"].iloc[0]):
                 ret_1 = float(recent["ret_1"].iloc[0])
@@ -113,7 +122,8 @@ def summarise(cfg: dict, bars: pd.DataFrame, panel: pd.DataFrame, posts: pd.Data
                 "price": float(latest["close"]),
                 "ts": str(latest["ts"]),
                 "sent_mean": sent,
-                "mentions": int(posts[posts["ticker"] == ticker].shape[0]) if not posts.empty else 0,
+                "mentions": int(tp.shape[0]) if not posts.empty else 0,
+                "mentions_24h": window_mentions,
                 "direction": direction,
                 "position": levels.position(direction, sent),
                 "support_1": lv.get("support_1"),
