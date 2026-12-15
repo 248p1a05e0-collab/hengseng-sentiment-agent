@@ -1,0 +1,60 @@
+# Asset universe for the HengSeng sentiment price-prediction agent.
+# Two exchanges, five assets each, as the Tzuroni brief requires.
+lookback_days: 10          # social posts + news window (brief: last 10 days)
+bar_interval: "60m"        # price bars used for alignment and the n+1 target
+bar_range: "1mo"           # Yahoo Finance range (needs to cover lookback + warmup)
+
+exchanges:
+  HK:
+    label: "Hong Kong (HKEX)"
+    currency: HKD
+    social_sources: [lihkg, telegram]
+    assets:
+      - ticker: "0700.HK"
+        name: "Tencent Holdings"
+        keywords: ["騰訊", "腾讯", "Tencent", "0700", "$0700"]
+      - ticker: "9988.HK"
+        name: "Alibaba Group"
+        keywords: ["阿里巴巴", "Alibaba", "9988", "$9988"]
+      - ticker: "3690.HK"
+        name: "Meituan"
+        keywords: ["美團", "美团", "Meituan", "3690", "$3690"]
+      - ticker: "1810.HK"
+        name: "Xiaomi"
+        keywords: ["小米", "Xiaomi", "1810", "$1810"]
+      - ticker: "0005.HK"
+        name: "HSBC Holdings"
+        keywords: ["滙豐", "匯豐", "汇丰", "HSBC", "0005", "$0005"]
+
+  KR:
+    label: "South Korea (KRX)"
+    currency: KRW
+    social_sources: [blind, telegram]
+    assets:
+      - ticker: "005930.KS"
+        name: "Samsung Electronics"
+        keywords: ["삼성전자", "Samsung Electronics", "005930"]
+      - ticker: "000660.KS"
+        name: "SK Hynix"
+        keywords: ["SK하이닉스", "하이닉스", "SK Hynix", "000660"]
+      - ticker: "035420.KS"
+        name: "NAVER"
+        keywords: ["네이버", "NAVER", "035420"]
+      - ticker: "005380.KS"
+        name: "Hyundai Motor"
+        keywords: ["현대차", "현대자동차", "Hyundai Motor", "005380"]
+      - ticker: "373220.KS"
+        name: "LG Energy Solution"
+        keywords: ["LG에너지솔루션", "엘지에너지솔루션", "LG Energy Solution", "373220"]
+
+# Apify actors used for the two social sources per exchange.
+apify_actors:
+  lihkg:
+    actor_id: "claude_code_reviewer~lihkg-scraper-en"
+    label: "LIHKG (Hong Kong forum) keyword search"
+  telegram:
+    actor_id: "lofomachines~telegram-keyword-search-scraper"
+    label: "Telegram public channel keyword search"
+  blind:
+    actor_id: "hypebridge~blind-post-scraper"
+    label: "Blind (TeamBlind) finance discussion search"
